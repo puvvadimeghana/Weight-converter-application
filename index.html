@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Weight Converter — KG ⇄ LBS</title>
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --accent:#7dd3fc;
+      --muted:#94a3b8;
+      --glass: rgba(255,255,255,0.03);
+      --success:#22c55e;
+      --danger:#ef4444;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: linear-gradient(180deg, #071124 0%, #071830 60%);
+      color:#e6eef8;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:32px;
+      gap:24px;
+    }
+
+    .container{
+      width:100%;
+      max-width:760px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:16px;
+      padding:28px;
+      box-shadow: 0 10px 30px rgba(2,6,23,0.7);
+      border:1px solid rgba(255,255,255,0.03);
+    }
+
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:18px;
+    }
+
+    header h1{
+      margin:0;
+      font-size:20px;
+      letter-spacing:-0.2px;
+    }
+
+    header p{
+      margin:0;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .card{
+      display:grid;
+      grid-template-columns: 1fr 320px;
+      gap:20px;
+    }
+
+    @media (max-width:760px){
+      .card{grid-template-columns:1fr; }
+    }
+
+    .panel{
+      background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.01));
+      border-radius:12px;
+      padding:18px;
+      border:1px solid rgba(255,255,255,0.02);
+    }
+
+    label{
+      display:block;
+      font-size:13px;
+      margin-bottom:8px;
+      color:var(--muted);
+    }
+
+    .row{display:flex;gap:12px;align-items:center;}
+    .input{
+      width:100%;
+      padding:12px 14px;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,0.04);
+      background:var(--glass);
+      color:inherit;
+      font-size:16px;
+      outline:none;
+    }
+    .input:focus{box-shadow:0 0 0 4px rgba(125,211,252,0.06); border-color: rgba(125,211,252,0.25);}
+
+    .select{
+      padding:10px 12px;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,0.04);
+      background:transparent;
+      color:inherit;
+    }
+
+    .big{
+      display:flex;flex-direction:column; gap:12px;
+    }
+
+    .swap-btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      padding:10px 12px;
+      border-radius:10px;
+      border:1px dashed rgba(255,255,255,0.03);
+      background:transparent;
+      cursor:pointer;
+      color:var(--muted);
+      font-size:14px;
+    }
+    .swap-btn:hover{color:var(--accent); border-color: rgba(125,211,252,0.12);}
+
+    .result{
+      font-size:28px;
+      font-weight:600;
+      margin-top:8px;
+      color:#f1f9ff;
+    }
+    .muted-small{font-size:12px;color:var(--muted);}
+
+    .actions{
+      display:flex;
+      gap:10px;
+      margin-top:14px;
+    }
+
+    button.btn{
+      padding:10px 14px;
+      border-radius:10px;
+      cursor:pointer;
+      border: none;
+      font-weight:600;
+      font-size:14px;
+    }
+    .btn-primary{
+      background:linear-gradient(90deg,#06b6d4,#7dd3fc);
+      color:#042127;
+      box-shadow: 0 8px 30px rgba(125,211,252,0.06);
+    }
+    .btn-ghost{
+      background:transparent;
+      border:1px solid rgba(255,255,255,0.04);
+      color:var(--muted);
+    }
+
+    .info{
+      font-size:13px;
+      color:var(--muted);
+      margin-top:10px;
+    }
+
+    .foot{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin-top:18px;
+      padding-top:12px;
+      border-top:1px solid rgba(255,255,255,0.02);
+    }
+
+    .badge{
+      font-size:12px;
+      padding:6px 8px;
+      border-radius:999px;
+      background: rgba(125,211,252,0.08);
+      color:var(--accent);
+      border:1px solid rgba(125,211,252,0.06);
+    }
+
+    .error{
+      color:var(--danger);
+      font-size:13px;
+      margin-top:8px;
+    }
+
+    small{color:var(--muted)}
+  </style>
+</head>
+<body>
+  <main class="container" role="main">
+    <header>
+      <div>
+        <h1>Weight Converter</h1>
+        <p>Convert kilograms ↔ pounds — quick, precise, accessible.</p>
+      </div>
+      <div class="badge" aria-hidden="true">2.20462</div>
+    </header>
+
+    <section class="card" aria-label="weight converter">
+      <div class="panel big" aria-live="polite">
+        <div>
+          <label for="value">Enter value</label>
+          <input id="value" class="input" type="number" inputmode="decimal" step="any" placeholder="e.g. 70" aria-describedby="value-help" />
+          <div id="value-help" class="muted-small">Type a number. Use decimal point for fractions (e.g. 72.5).</div>
+        </div>
+
+        <div style="display:flex;gap:12px;align-items:center">
+          <div style="flex:1">
+            <label for="from">From</label>
+            <select id="from" class="select" aria-label="convert from unit">
+              <option value="kg">Kilograms (kg)</option>
+              <option value="lb">Pounds (lbs)</option>
+            </select>
+          </div>
+
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center">
+            <button id="swap" class="swap-btn" title="Swap units" aria-label="Swap from and to units">↕ Swap</button>
+          </div>
+
+          <div style="flex:1">
+            <label for="to">To</label>
+            <select id="to" class="select" aria-label="convert to unit">
+              <option value="lb">Pounds (lbs)</option>
+              <option value="kg">Kilograms (kg)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="actions" role="group" aria-label="actions">
+          <button id="convertBtn" class="btn btn-primary">Convert</button>
+          <button id="clearBtn" class="btn btn-ghost">Clear</button>
+          <button id="copyBtn" class="btn btn-ghost" title="Copy result">Copy</button>
+        </div>
+
+        <div id="feedback" class="error" role="status" aria-live="assertive" style="display:none"></div>
+      </div>
+
+      <aside class="panel" aria-label="conversion result">
+        <div>
+          <label>Result</label>
+          <div id="result" class="result">—</div>
+          <div id="explain" class="muted-small info">Choose units and press Convert, or type value to convert live.</div>
+        </div>
+
+        <div class="foot">
+          <small>Formula: 1 kg = 2.20462 lbs</small>
+          <small id="precision" class="muted-small">2 decimals</small>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    (function(){
+      const factor = 2.20462;
+      const elValue = document.getElementById('value');
+      const elFrom = document.getElementById('from');
+      const elTo = document.getElementById('to');
+      const elResult = document.getElementById('result');
+      const elExplain = document.getElementById('explain');
+      const elConvert = document.getElementById('convertBtn');
+      const elClear = document.getElementById('clearBtn');
+      const elSwap = document.getElementById('swap');
+      const elFeedback = document.getElementById('feedback');
+      const elCopy = document.getElementById('copyBtn');
+      const elPrecision = document.getElementById('precision');
+
+      let decimals = 2;
+
+      function formatNumber(n){
+        if (!isFinite(n)) return '—';
+        return Number(n).toLocaleString(undefined, {minimumFractionDigits:0, maximumFractionDigits:decimals});
+      }
+
+      function validateInput(v){
+        if (v === '' || v === null || v === undefined) {
+          showError('Please enter a number.');
+          return false;
+        }
+        const n = Number(v);
+        if (!isFinite(n)) {
+          showError('Invalid number.');
+          return false;
+        }
+        return true;
+      }
+
+      function showError(msg){
+        elFeedback.style.display = 'block';
+        elFeedback.textContent = msg;
+      }
+      function clearError(){
+        elFeedback.style.display = 'none';
+        elFeedback.textContent = '';
+      }
+
+      function convert(){
+        clearError();
+        const val = elValue.value.trim();
+        if (!validateInput(val)) {
+          elResult.textContent = '—';
+          elExplain.textContent = 'Fix the input to see conversion.';
+          return;
+        }
+        const num = Number(val);
+        const from = elFrom.value;
+        const to = elTo.value;
+
+        let out;
+        let formula;
+        if (from === to){
+          out = num;
+          formula = `No conversion: ${from} → ${to}`;
+        } else if (from === 'kg' && to === 'lb'){
+          out = num * factor;
+          formula = `${num} kg × ${factor} = ${formatNumber(out)} lbs`;
+        } else if (from === 'lb' && to === 'kg'){
+          out = num / factor;
+          formula = `${num} lbs ÷ ${factor} = ${formatNumber(out)} kg`;
+        } else {
+          out = '—';
+          formula = 'Unknown units';
+        }
+
+        elResult.textContent = Array.isArray(out) ? out.join(' ') : formatNumber(out) + (to === 'kg' ? ' kg' : ' lbs');
+        elExplain.textContent = formula;
+      }
+
+      // Live convert on input (debounced)
+      let liveTimer = null;
+      elValue.addEventListener('input', () => {
+        clearError();
+        if (liveTimer) clearTimeout(liveTimer);
+        liveTimer = setTimeout(() => {
+          if (elValue.value.trim() === '') {
+            elResult.textContent = '—';
+            elExplain.textContent = 'Type a value to convert.';
+            return;
+          }
+          convert();
+        }, 250);
+      });
+
+      // Convert on button
+      elConvert.addEventListener('click', convert);
+
+      // Clear inputs
+      elClear.addEventListener('click', () => {
+        elValue.value = '';
+        elResult.textContent = '—';
+        elExplain.textContent = 'Choose units and press Convert, or type value to convert live.';
+        clearError();
+      });
+
+      // Swap units and convert
+      elSwap.addEventListener('click', () => {
+        const fromVal = elFrom.value;
+        const toVal = elTo.value;
+        elFrom.value = toVal;
+        elTo.value = fromVal;
+        // If there's a value, convert right away
+        if (elValue.value.trim() !== '') convert();
+      });
+
+      // Copy result to clipboard
+      elCopy.addEventListener('click', async () => {
+        const text = elResult.textContent;
+        if (!text || text === '—') {
+          showError('No result to copy.');
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(text);
+          elCopy.textContent = 'Copied';
+          setTimeout(()=> elCopy.textContent = 'Copy', 1200);
+        } catch (err){
+          showError('Unable to copy (browser denied).');
+        }
+      });
+
+      // Change precision with ctrl/cmd + +/- keys (nice little feature)
+      window.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '=')) {
+          decimals = Math.min(6, decimals + 1);
+          elPrecision.textContent = `${decimals} decimals`;
+          if (elValue.value.trim() !== '') convert();
+          e.preventDefault();
+        } else if ((e.ctrlKey || e.metaKey) && (e.key === '-' )) {
+          decimals = Math.max(0, decimals - 1);
+          elPrecision.textContent = `${decimals} decimals`;
+          if (elValue.value.trim() !== '') convert();
+          e.preventDefault();
+        }
+      });
+
+      // Initialize: set sensible defaults
+      elFrom.value = 'kg';
+      elTo.value = 'lb';
+      elResult.textContent = '—';
+    })();
+  </script>
+</body>
+</html>
+
